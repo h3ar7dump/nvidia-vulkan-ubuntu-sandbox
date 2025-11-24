@@ -1,0 +1,77 @@
+services:
+  nvidia-vulkan-ubuntu-sandbox:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nvidia-vulkan-ubuntu-sandbox
+    hostname: sandbox
+    runtime: nvidia
+    
+    # Enable GPU access
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu, compute, utility, graphics]
+    
+    # Environment variables
+    environment:
+      - DISPLAY=:1
+      - VNC_RESOLUTION=1920x1080
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/nvidia_icd.json
+    
+    # Port mappings
+    ports:
+      - "6901:6901"  # noVNC web interface
+      - "5901:5901"  # VNC port
+    
+    # Volume mappings
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ./shared:/home/ubuntu/shared:rw
+      # - /dev:/dev:ro  # Device access for USB
+    
+    # USB device passthrough - add specific devices as needed
+    devices:
+      - /dev/dri:/dev/dri  # GPU devices
+      # Add USB devices like:
+      - /dev/bus/usb:/dev/bus/usb
+      # Or specific device:
+      # - /dev/bus/usb/001/002:/dev/bus/usb/001/002
+
+    group_add:
+      - dialout  # serial/IMU adapters
+    
+    # Privileged mode for full device access (use with caution)
+    # Alternatively, add specific capabilities
+    privileged: false
+    cap_add:
+      - SYS_ADMIN
+      # - SYS_PTRACE
+      # - NET_ADMIN
+    
+    # Security options
+    security_opt:
+      - seccomp:unconfined
+      - apparmor:unconfined
+    
+    ulimits:
+      memlock: -1
+      nofile:
+        soft: 1048576
+        hard: 1048576
+
+    # Restart policy
+    restart: unless-stopped
+
+    # Shared memory size (important for GUI applications)
+    shm_size: '4gb'
+
+# Optional: Create a shared network
+networks:
+  default:
+    driver: bridge

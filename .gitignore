@@ -1,0 +1,20 @@
+# Docker and Build Artifacts
+.docker/
+*.log
+
+# Shared directory contents (but keep the directory)
+shared/*
+!shared/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.swp
+*~

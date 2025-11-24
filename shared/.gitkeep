@@ -1,0 +1,4 @@
+# Shared directory between host and container
+# Place files here to access them in both environments
+
+# This directory is mounted to /home/ubuntu/shared in the container
